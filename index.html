@@ -18,12 +18,15 @@
     #juego { position: relative; overflow: hidden; cursor: pointer; touch-action: none; user-select: none; }
     #juego canvas { display: block; }
     #mensaje { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); width: max-content; max-width: 92%; padding: 12px 20px; border-radius: 12px; background: rgba(12, 34, 41, .88); text-align: center; pointer-events: none; }
+    #firma { position: fixed; right: 14px; bottom: 8px; margin: 0; font-size: 14px; font-weight: 400; }
+    #firma a { color: #ffe08a; }
     #mensaje b { display: block; font-size: 1.35em; }
   </style>
 
   <main id="juego">
     <div id="mensaje" role="status"><b>Flappy Bird</b>Toca la pantalla o presiona espacio</div>
   </main>
+  <p id="firma">Hecho por <a href="https://github.com/dienelycuesta">Dienely Cuesta</a></p>
 
   <script>
     const ancho_escenario = 1180
