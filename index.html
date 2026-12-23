@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8">
-  <title>Flappy bird</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flappy Bird</title>
   <link rel="shortcut icon" href="icon.png" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.3.1/p5.min.js"></script>
   <script src="rect&circle.js"></script>
@@ -11,27 +12,19 @@
 
 <body>
    
-  <!--Estilo css, en el index porque si-->
   <style>
-    body {
-      background-color;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
-    </style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14313a; color: #fff; font: 600 18px/1.4 system-ui, 'Segoe UI', sans-serif; }
+    #juego { position: relative; overflow: hidden; cursor: pointer; touch-action: none; user-select: none; }
+    #juego canvas { display: block; }
+    #mensaje { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); width: max-content; max-width: 92%; padding: 12px 20px; border-radius: 12px; background: rgba(12, 34, 41, .88); text-align: center; pointer-events: none; }
+    #mensaje b { display: block; font-size: 1.35em; }
+  </style>
 
-   <!--Estructura HTML :)-->
+  <main id="juego">
+    <div id="mensaje" role="status"><b>Flappy Bird</b>Toca la pantalla o presiona espacio</div>
+  </main>
 
-
-
-
-
-
-   <!--La logica de JS-->
   <script>
     const ancho_escenario = 1180
     const alto_escenario = 650
@@ -45,6 +38,9 @@
     let tubos = []
 
     let caer = false
+    let finDelJuego = 0
+    let record = Number(localStorage.getItem('flappy-record')) || 0
+    const mensaje = document.getElementById('mensaje')
 
     let puntos = 0
 
@@ -76,6 +72,9 @@
 
     function setup() {
       canvas = createCanvas(ancho_escenario, alto_escenario)
+      canvas.parent('juego')
+      document.getElementById('juego').addEventListener('pointerdown', clic)
+      frameRate(60)
       textFont(font)
       textSize(40)
       textAlign(CENTER,CENTER)
@@ -100,7 +99,7 @@
       }
       piso.dibujar()
       pajaro.dibujar()
-      if(contadorFotogramas*velocidad_suelo % 400 ==  0){
+      if(caer && contadorFotogramas*velocidad_suelo % 400 ==  0){
            tubos.push(new Tubo())    
 
       }
@@ -118,20 +117,22 @@
         text(puntos, width / 2, 40)   
     }
     
+    // En pantallas anchas se ve todo el escenario; en el celular se recorta a los lados del pájaro
     function windowResized() {
-       if (windowWidth < ancho_escenario) {
-
-          canvas.style("transform", `scale(${windowWidth / width})`)
-      }
-
+      const escala = Math.min(1, windowHeight / alto_escenario, Math.max(windowWidth / ancho_escenario, windowHeight * 0.8 / alto_escenario))
+      const juego = document.getElementById('juego')
+      const visible = Math.min(windowWidth, ancho_escenario * escala)
+      juego.style.width = visible + 'px'
+      canvas.style('width', ancho_escenario * escala + 'px')
+      canvas.style('height', alto_escenario * escala + 'px')
+      canvas.style('margin-left', (visible - ancho_escenario * escala) / 2 + 'px')
     }
 
     function keyPressed(){
-        clic()
-    }
-
-    function mousePressed(){
-        clic()
+        if(key === ' ' || keyCode === UP_ARROW || keyCode === ENTER){
+            clic()
+            return false
+        }
     }
 
     //Velocidad del Pajaro//
@@ -139,8 +140,12 @@
     function clic(){
         if(caer){
             pajaro.aceleracion.add(createVector(0, -3.5))
-            audio_wing.play()
-        }else{
+            const ala = audio_wing[audio_wing.banco]
+            audio_wing.banco = (audio_wing.banco + 1) % 3
+            ala.currentTime = 0
+            ala.play()
+        }else if(millis() - finDelJuego > 500 || !finDelJuego){ // evita reiniciar sin querer al chocar
+           mensaje.hidden = true
            pajaro.resetearVariable()
            caer = true   
            contadorFotogramas=0
@@ -155,6 +160,11 @@
     function perder(){
         if (caer) {
            audio_hit.play()
+           record = Math.max(record, puntos)
+           localStorage.setItem('flappy-record', record)
+           finDelJuego = millis()
+           mensaje.innerHTML = '<b>Puntos: ' + puntos + '</b>Récord: ' + record + '<br>Toca para jugar otra vez'
+           mensaje.hidden = false
         }
         caer = false
     }
@@ -208,7 +218,6 @@
         }
         this.dibujar = function(){
             fill("white")
-            circle(this.pos.x,this.pos.y,this.r - 30)
             {
                push()
                translate(this.pos.x, this.pos.y)
