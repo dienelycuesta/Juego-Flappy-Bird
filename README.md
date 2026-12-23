@@ -4,7 +4,7 @@ Versión de Flappy Bird hecha como práctica con JavaScript y p5.js.
 
 **[Jugar](https://dienelycuesta.github.io/Juego-Flappy-Bird/)**
 
-![El juego](docs/captura.jpg)
+![El juego](capturas/captura.jpg)
 
 Toque la pantalla, haga clic o presione espacio para volar entre los tubos. El récord queda guardado en el navegador.
 
